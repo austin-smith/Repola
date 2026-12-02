@@ -27,10 +27,10 @@ tempfile = "3.23"
 minisign-verify = "0.3.0"
 reqwest = { version = "0.13", default-features = false, features = ["blocking", "rustls-no-provider"] }
 sha2 = "0.11"
-notify = "8"
+notify = "9"
 image = { version = "0.25", default-features = false, features = ["bmp", "gif", "jpeg", "png", "webp"] }
 unicode-normalization = "0.1.25"
 caseless = "0.2.2"
 
 [target.'cfg(windows)'.dependencies]
-process-wrap = { version = "10.0.1", default-features = false, features = ["std", "job-object", "creation-flags"] }
+process-wrap = { version = "11.0.0", default-features = false, features = ["std", "job-object", "creation-flags"] }
