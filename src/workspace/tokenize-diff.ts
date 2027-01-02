@@ -2,6 +2,10 @@ import {
   attachResolvedLanguages,
   attachResolvedThemes,
   createHighlighter,
+  DiffModel,
+  LineDiffRangeCache,
+  lineDiffRangesFor,
+  markRow,
   processPatch,
   renderDiffWithHighlighter,
   type DiffsHighlighter,
@@ -16,6 +20,7 @@ import { diffHighlighterType, diffThemes, type HighlightGrammar } from "./highli
 const TOKENIZE_MAX_LINE_LENGTH = 1_000;
 /** Word-level change marking is skipped for lines longer than this, as in the other diff views. */
 const MAX_LINE_DIFF_LENGTH = 1_000;
+const LINE_DIFF_TYPE = "word-alt";
 
 /**
  * The worker's highlighter. It never loads grammars or themes itself; it only
@@ -43,11 +48,16 @@ export async function tokenizeDiff(patch: string, grammar: HighlightGrammar): Pr
     theme: diffThemes,
     useTokenTransformer: false,
     tokenizeMaxLineLength: TOKENIZE_MAX_LINE_LENGTH,
-    lineDiffType: "word-alt",
+    lineDiffType: LINE_DIFF_TYPE,
     maxLineDiffLength: MAX_LINE_DIFF_LENGTH,
   });
+  // Highlighted rows come back without word-level marks, so add them here.
+  const model = DiffModel.fromDiff(file);
+  const ranges = new LineDiffRangeCache(LINE_DIFF_TYPE, MAX_LINE_DIFF_LENGTH);
+  const sideTokens = (side: "deletions" | "additions", rows: typeof code.deletionLines) =>
+    rows.map((row, index) => lineTokens(row.type === "element" ? markRow(row, lineDiffRangesFor(model, side, index, ranges)) : row));
   return {
-    deletions: code.deletionLines.map(lineTokens),
-    additions: code.additionLines.map(lineTokens),
+    deletions: sideTokens("deletions", code.deletionLines),
+    additions: sideTokens("additions", code.additionLines),
   };
 }

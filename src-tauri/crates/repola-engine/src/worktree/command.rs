@@ -154,8 +154,7 @@ fn spawn_managed(command: Command) -> std::io::Result<ManagedChild> {
     {
         use process_wrap::std::{CommandWrap, CreationFlags, JobObject};
         let mut command = CommandWrap::from(command);
-        let mut flags = CreationFlags(Default::default());
-        flags.0 .0 = CREATE_NO_WINDOW;
+        let flags = CreationFlags(CREATE_NO_WINDOW);
         // JobObject suspends the child before assigning it, then resumes it.
         // A .cmd shim cannot spawn an uncontained provider in between.
         let inner = command.wrap(flags).wrap(JobObject).spawn()?;
