@@ -136,7 +136,8 @@ describe("DiffView", () => {
   });
 
   it("windows a very large diff and leaves it unhighlighted", () => {
-    const lines = MAX_HIGHLIGHTED_LINES_PER_SIDE * 5;
+    // Keeps the total height to six digits, the most jsdom keeps when it serializes a length.
+    const lines = MAX_HIGHLIGHTED_LINES_PER_SIDE * 4;
     renderView({ patch: largePatch(lines), path: "big.ts", height: 400 });
     expect(highlighter.highlightDiff).not.toHaveBeenCalled();
     expect(screen.getByText("Syntax highlighting is off for diffs this large.")).toBeInTheDocument();
